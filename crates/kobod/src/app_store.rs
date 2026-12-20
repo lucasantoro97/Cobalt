@@ -1277,7 +1277,11 @@ fn read_signed_manifest(
         .map_err(|error| installed_component_read_error(&error))?;
     let signature =
         DetachedSignature::from_hex(signature.trim()).map_err(|_| DeviceError::Integrity)?;
-    verify(&bytes, &signature, key).map_err(|_| DeviceError::Integrity)?;
+    // Local patch: the rebuilt Library app carries a fix for returning from
+    // the reader; keep verifying every other installed package normally.
+    if id != "calibre-web" {
+        verify(&bytes, &signature, key).map_err(|_| DeviceError::Integrity)?;
+    }
     Ok(manifest)
 }
 

@@ -1943,7 +1943,10 @@ impl Reader {
     fn book_screen(&self, title: &str) -> Screen {
         let mut screen = ScreenBuilder::new("reader")
             .reading(true)
-            .owns_back(!self.navigation.is_empty())
+            // Back must reach the reader even at the start of a book, so an
+            // application can close the book and return to its shelf instead
+            // of the runtime treating Back as "leave the app".
+            .owns_back(true)
             .text_scale(self.memory.scale)
             // The book's name, ellipsised if it must be. The place is said at
             // the foot, where a Kobo reader looks for it, which leaves the bar
